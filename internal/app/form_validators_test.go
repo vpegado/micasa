@@ -270,16 +270,26 @@ func TestApplianceFormValues(t *testing.T) {
 
 func TestHouseFormValues(t *testing.T) {
 	profile := data.HouseProfile{
-		Nickname:  "Home",
-		YearBuilt: 1995,
-		Bedrooms:  3,
-		Bathrooms: 2.5,
+		Nickname:      "Home",
+		YearBuilt:     1995,
+		SquareFeet:    1200,
+		LotSquareFeet: 5000,
+		Bedrooms:      3,
+		Bathrooms:     2.5,
 	}
 	got := houseFormValues(profile)
 	assert.Equal(t, "Home", got.Nickname)
 	assert.Equal(t, "1995", got.YearBuilt)
 	assert.Equal(t, "3", got.Bedrooms)
 	assert.Equal(t, "2.5", got.Bathrooms)
+
+	// existing numeric values should round-trip through the new parser
+	sqft, err := data.ParseOptionalArea(got.SquareFeet)
+	require.NoError(t, err)
+	assert.Equal(t, profile.SquareFeet, sqft)
+	lot, err := data.ParseOptionalArea(got.LotSquareFeet)
+	require.NoError(t, err)
+	assert.Equal(t, profile.LotSquareFeet, lot)
 }
 
 func TestServiceLogFormValues(t *testing.T) {
