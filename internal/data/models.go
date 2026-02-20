@@ -4,6 +4,11 @@
 package data
 
 import (
+	"database/sql/driver"
+	"encoding/json"
+	"fmt"
+	"strconv"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -106,16 +111,20 @@ const (
 )
 
 type HouseProfile struct {
-	ID               uint `gorm:"primaryKey"`
-	Nickname         string
-	AddressLine1     string
-	AddressLine2     string
-	City             string
-	State            string
-	PostalCode       string
-	YearBuilt        int
-	SquareFeet       int
-	LotSquareFeet    int
+	ID           uint `gorm:"primaryKey"`
+	Nickname     string
+	AddressLine1 string
+	AddressLine2 string
+	City         string
+	State        string
+	PostalCode   string
+	YearBuilt    int
+	Area         Area `gorm:"column:square_feet"`
+	LotArea      Area `gorm:"column:lot_square_feet"`
+	// Deprecated/transient integer fields retained for compatibility with
+	// existing code and tests. These are not persisted; GORM hooks below
+	// synchronize them to/from the canonical Area fields.
+	// Note: transient integer sqft fields and synchronization hooks were removed.
 	Bedrooms         int
 	Bathrooms        float64
 	FoundationType   string
@@ -137,6 +146,80 @@ type HouseProfile struct {
 	CreatedAt        time.Time
 	UpdatedAt        time.Time
 }
+
+// Area represents a surface area with a numeric value and a unit.
+// Unit is expected to be one of: "ft2" (square feet) or "m2" (square meters).
+type Area struct {
+	Amount float64 `json:"value"`
+	Unit   string  `json:"unit"`
+}
+
+// Value implements driver.Valuer so GORM can persist Area as JSON.
+func (a Area) Value() (driver.Value, error) {
+	if a.Unit == "" && a.Amount != 0 {
+		// default to square feet for historical compatibility
+		a.Unit = "ft2"
+	}
+	b, err := json.Marshal(a)
+	if err != nil {
+		return nil, err
+	}
+	return string(b), nil
+}
+
+// Scan implements sql.Scanner so GORM can read Area from the DB.
+func (a *Area) Scan(src interface{}) error {
+	if src == nil {
+		*a = Area{}
+		return nil
+	}
+	var data []byte
+	switch v := src.(type) {
+	case string:
+		data = []byte(v)
+	case []byte:
+		data = v
+	case int64:
+		// legacy integer column (sqft) stored as a number
+		*a = Area{Amount: float64(v), Unit: "ft2"}
+		return nil
+	case int:
+		*a = Area{Amount: float64(v), Unit: "ft2"}
+		return nil
+	case float64:
+		*a = Area{Amount: v, Unit: "ft2"}
+		return nil
+	default:
+		return fmt.Errorf("unsupported scan type %T for Area", src)
+	}
+	if len(data) == 0 {
+		*a = Area{}
+		return nil
+	}
+	// Try JSON unmarshal first (new format). If that fails, attempt to
+	// parse a plain numeric string for backwards compatibility with older
+	// databases that stored square feet as an integer.
+	if err := json.Unmarshal(data, a); err == nil {
+		return nil
+	}
+	// Fallback: attempt to parse as number
+	s := strings.TrimSpace(string(data))
+	if s == "" {
+		*a = Area{}
+		return nil
+	}
+	// Remove common thousand separators
+	s = strings.ReplaceAll(s, ",", "")
+	v, err := strconv.ParseFloat(s, 64)
+	if err != nil {
+		return fmt.Errorf("unsupported area data: %s", string(data))
+	}
+	*a = Area{Amount: v, Unit: "ft2"}
+	return nil
+}
+
+// Note: GORM hooks to synchronize transient integer sqft fields with the canonical
+// Area fields were removed.
 
 type ProjectType struct {
 	ID        uint   `gorm:"primaryKey"`

@@ -171,13 +171,13 @@ func (m *Model) startHouseForm() {
 				Value(&values.YearBuilt).
 				Validate(optionalInt("year built")),
 			huh.NewInput().
-				Title("Square feet").
-				Placeholder("1820").
+				Title("Square feet (ft\u00B2 or m\u00B2)").
+				Placeholder("1820 or 169 m2").
 				Value(&values.SquareFeet).
 				Validate(optionalInt("square feet")),
 			huh.NewInput().
-				Title("Lot square feet").
-				Placeholder("7000").
+				Title("Lot square feet (ft\u00B2 or m\u00B2)").
+				Placeholder("7000 or 650 m2").
 				Value(&values.LotSquareFeet).
 				Validate(optionalInt("lot square feet")),
 			huh.NewInput().
@@ -1592,11 +1592,11 @@ func (m *Model) submitHouseForm() error {
 	if err != nil {
 		return err
 	}
-	sqft, err := data.ParseOptionalInt(values.SquareFeet)
+	sqftArea, err := data.ParseOptionalArea(values.SquareFeet)
 	if err != nil {
 		return err
 	}
-	lotSqft, err := data.ParseOptionalInt(values.LotSquareFeet)
+	lotArea, err := data.ParseOptionalArea(values.LotSquareFeet)
 	if err != nil {
 		return err
 	}
@@ -1628,8 +1628,8 @@ func (m *Model) submitHouseForm() error {
 		State:            strings.TrimSpace(values.State),
 		PostalCode:       strings.TrimSpace(values.PostalCode),
 		YearBuilt:        yearBuilt,
-		SquareFeet:       sqft,
-		LotSquareFeet:    lotSqft,
+		Area:             sqftArea,
+		LotArea:          lotArea,
 		Bedrooms:         bedrooms,
 		Bathrooms:        bathrooms,
 		FoundationType:   strings.TrimSpace(values.FoundationType),
@@ -2061,8 +2061,8 @@ func houseFormValues(profile data.HouseProfile) *houseFormData {
 		State:            profile.State,
 		PostalCode:       profile.PostalCode,
 		YearBuilt:        intToString(profile.YearBuilt),
-		SquareFeet:       intToString(profile.SquareFeet),
-		LotSquareFeet:    intToString(profile.LotSquareFeet),
+		SquareFeet:       intToString(int(profile.Area.ToSquareFeet() + 0.5)),
+		LotSquareFeet:    intToString(int(profile.LotArea.ToSquareFeet() + 0.5)),
 		Bedrooms:         intToString(profile.Bedrooms),
 		Bathrooms:        formatFloat(profile.Bathrooms),
 		FoundationType:   profile.FoundationType,

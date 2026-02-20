@@ -10,7 +10,6 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/cpcloud/micasa/internal/data"
-	"github.com/dustin/go-humanize"
 )
 
 func (m *Model) houseView() string {
@@ -42,7 +41,7 @@ func (m *Model) houseCollapsed() string {
 		styledPart(val, m.house.Nickname),
 		styledPart(hint, formatCityState(m.house)),
 		styledPart(hint, bedBathLabel(m.house)),
-		styledPart(hint, sqftLabel(m.house.SquareFeet)),
+		styledPart(hint, sqftLabel(m.house.Area)),
 		styledPart(hint, formatInt(m.house.YearBuilt)),
 	)
 	return joinInline(title, badge) + "  " + stats
@@ -63,8 +62,8 @@ func (m *Model) houseExpanded() string {
 
 	structNums := joinStyledParts(sep,
 		styledPart(val, formatInt(m.house.YearBuilt)),
-		styledPart(val, sqftLabel(m.house.SquareFeet)),
-		styledPart(val, lotLabel(m.house.LotSquareFeet)),
+		styledPart(val, sqftLabel(m.house.Area)),
+		styledPart(val, lotLabel(m.house.LotArea)),
 		styledPart(val, bedBathLabel(m.house)),
 	)
 	structMaterials := joinStyledParts(sep,
@@ -200,18 +199,18 @@ func bedBathLabel(profile data.HouseProfile) string {
 	return strings.Join(parts, " / ")
 }
 
-func sqftLabel(sqft int) string {
-	if sqft == 0 {
+func sqftLabel(a data.Area) string {
+	if a.Amount == 0 {
 		return ""
 	}
-	return fmt.Sprintf("%s ft\u00B2", humanize.Comma(int64(sqft)))
+	return a.Format("")
 }
 
-func lotLabel(sqft int) string {
-	if sqft == 0 {
+func lotLabel(a data.Area) string {
+	if a.Amount == 0 {
 		return ""
 	}
-	return fmt.Sprintf("%s ft\u00B2 lot", humanize.Comma(int64(sqft)))
+	return a.Format("") + " lot"
 }
 
 func formatInt(value int) string {

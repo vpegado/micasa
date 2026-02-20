@@ -44,7 +44,11 @@ func Open(path string) (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open db: %w", err)
 	}
-	return &Store{db: db, maxDocumentSize: MaxDocumentSize}, nil
+	store := &Store{db: db, maxDocumentSize: MaxDocumentSize}
+	if err := store.MigrateLegacyAreaColumns(); err != nil {
+		return nil, fmt.Errorf("migrate legacy areas: %w", err)
+	}
+	return store, nil
 }
 
 // MaxDocumentSize returns the configured maximum file size for document imports.
@@ -176,8 +180,8 @@ func (s *Store) SeedDemoDataFrom(h *fake.HomeFaker) error {
 		State:            fh.State,
 		PostalCode:       fh.PostalCode,
 		YearBuilt:        fh.YearBuilt,
-		SquareFeet:       fh.SquareFeet,
-		LotSquareFeet:    fh.LotSquareFeet,
+		Area:             Area{Amount: float64(fh.SquareFeet), Unit: "ft2"},
+		LotArea:          Area{Amount: float64(fh.LotSquareFeet), Unit: "ft2"},
 		Bedrooms:         fh.Bedrooms,
 		Bathrooms:        fh.Bathrooms,
 		FoundationType:   fh.FoundationType,
