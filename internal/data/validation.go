@@ -149,7 +149,12 @@ func ParseOptionalInt(input string) (int, error) {
 
 // ParseOptionalArea behaves like ParseOptionalInt but also understands
 // square-meter inputs. The returned value is always expressed in square
-// feet. Valid forms include:
+// feet.
+//
+// This function is backwards-compatible with older versions: a plain number
+// (e.g. "1200") is treated as square feet exactly as ParseOptionalInt would
+// have done, so existing databases and form values continue to work.
+// Valid forms include:
 //
 //	"1200"               (square feet)
 //	"1200 ft2"           (explicit feet, suffix is ignored)

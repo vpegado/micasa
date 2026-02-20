@@ -114,8 +114,8 @@ type HouseProfile struct {
 	State            string
 	PostalCode       string
 	YearBuilt        int
-	SquareFeet       int
-	LotSquareFeet    int
+	SquareFeet       AreaInt
+	LotSquareFeet    AreaInt
 	Bedrooms         int
 	Bathrooms        float64
 	FoundationType   string

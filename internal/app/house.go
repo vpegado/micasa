@@ -42,7 +42,7 @@ func (m *Model) houseCollapsed() string {
 		styledPart(val, m.house.Nickname),
 		styledPart(hint, formatCityState(m.house)),
 		styledPart(hint, bedBathLabel(m.house)),
-		styledPart(hint, areaLabel(m.house.SquareFeet)),
+		styledPart(hint, areaLabel(int(m.house.SquareFeet))),
 		styledPart(hint, formatInt(m.house.YearBuilt)),
 	)
 	return joinInline(title, badge) + "  " + stats
@@ -63,8 +63,8 @@ func (m *Model) houseExpanded() string {
 
 	structNums := joinStyledParts(sep,
 		styledPart(val, formatInt(m.house.YearBuilt)),
-		styledPart(val, areaLabel(m.house.SquareFeet)),
-		styledPart(val, lotLabel(m.house.LotSquareFeet)),
+		styledPart(val, areaLabel(int(m.house.SquareFeet))),
+		styledPart(val, lotLabel(int(m.house.LotSquareFeet))),
 		styledPart(val, bedBathLabel(m.house)),
 	)
 	structMaterials := joinStyledParts(sep,
