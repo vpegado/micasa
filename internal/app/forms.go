@@ -172,14 +172,14 @@ func (m *Model) startHouseForm() {
 				Validate(optionalInt("year built")),
 			huh.NewInput().
 				Title("Square feet").
-				Placeholder("1820").
+				Placeholder("1820 (169 m²)").
 				Value(&values.SquareFeet).
-				Validate(optionalInt("square feet")),
+				Validate(optionalArea("square feet")),
 			huh.NewInput().
 				Title("Lot square feet").
-				Placeholder("7000").
+				Placeholder("7000 (651 m²)").
 				Value(&values.LotSquareFeet).
-				Validate(optionalInt("lot square feet")),
+				Validate(optionalArea("lot square feet")),
 			huh.NewInput().
 				Title("Bedrooms").
 				Placeholder("3").
@@ -1592,11 +1592,11 @@ func (m *Model) submitHouseForm() error {
 	if err != nil {
 		return err
 	}
-	sqft, err := data.ParseOptionalInt(values.SquareFeet)
+	sqft, err := data.ParseOptionalArea(values.SquareFeet)
 	if err != nil {
 		return err
 	}
-	lotSqft, err := data.ParseOptionalInt(values.LotSquareFeet)
+	lotSqft, err := data.ParseOptionalArea(values.LotSquareFeet)
 	if err != nil {
 		return err
 	}
@@ -1901,6 +1901,15 @@ func optionalInt(label string) func(string) error {
 	return func(input string) error {
 		if _, err := data.ParseOptionalInt(input); err != nil {
 			return fmt.Errorf("%s should be a whole number", label)
+		}
+		return nil
+	}
+}
+
+func optionalArea(label string) func(string) error {
+	return func(input string) error {
+		if _, err := data.ParseOptionalArea(input); err != nil {
+			return fmt.Errorf("%s should be a whole number (ft²) or a metric value like 100 m²", label)
 		}
 		return nil
 	}

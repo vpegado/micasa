@@ -18,10 +18,11 @@ optional. Fill in what you know now and come back later for the rest.
 ## Viewing the profile
 
 Press `tab` to toggle the house profile display above the table.
-The collapsed view shows a single line with key stats:
+The collapsed view shows a single line with key stats; if you entered a metric
+value you'll see both units (ft² and m²) side-by-side.
 
 ```
-Elm Street · Springfield, IL · 4bd / 2.5ba · 2,400 sqft · 1987
+Elm Street · Springfield, IL · 4bd / 2.5ba · 2,400 sqft (223 m²) · 1987
 ```
 
 The expanded view shows three sections:
@@ -44,7 +45,7 @@ Financial). Save with `ctrl+s`, cancel with `esc`.
 | Basics | `Nickname` | text | Required. Display name for your house |
 | Basics | `Address` | text | Street, city, state, postal code |
 | Structure | `Year built` | number | Whole number |
-| Structure | `Square feet` / `Lot` | number | Interior and lot size |
+| Structure | `Square feet` / `Lot` | number | Interior and lot size (you can also enter square meters by appending "m2" or "sqm"; display shows both units) |
 | Structure | `Bedrooms` / `Baths` | number | Baths can be decimal (e.g., 2.5) |
 | Structure | `Foundation`, `Wiring`, `Roof`, `Exterior`, `Basement` | text | Free text |
 | Utilities | `Heating`, `Cooling`, `Water`, `Sewer`, `Parking` | text | Free text |

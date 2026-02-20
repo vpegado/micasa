@@ -72,6 +72,34 @@ func TestParseOptionalInt(t *testing.T) {
 	assert.Error(t, err)
 }
 
+func TestParseOptionalArea(t *testing.T) {
+	// plain square feet
+	v, err := ParseOptionalArea("1200")
+	require.NoError(t, err)
+	assert.Equal(t, 1200, v)
+
+	// explicit feet suffixes are ignored
+	v, err = ParseOptionalArea("1,200 sqft")
+	require.NoError(t, err)
+	assert.Equal(t, 1200, v)
+
+	// metric inputs convert
+	v, err = ParseOptionalArea("100 m2")
+	require.NoError(t, err)
+	// 100 m² ≈ 1076.39 ft² → rounded
+	assert.Equal(t, 1076, v)
+
+	v, err = ParseOptionalArea("50.5 sqm")
+	require.NoError(t, err)
+	assert.Equal(t, 544, v) // 50.5*10.7639 ≈ 543.96 → rounds up
+
+	// bad values
+	for _, bad := range []string{"-1", "abc", "5x", "m2"} {
+		_, err := ParseOptionalArea(bad)
+		assert.Error(t, err, "input=%q should error", bad)
+	}
+}
+
 func TestParseOptionalFloat(t *testing.T) {
 	value, err := ParseOptionalFloat("2.5")
 	require.NoError(t, err)

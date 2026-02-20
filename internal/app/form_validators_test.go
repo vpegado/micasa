@@ -42,6 +42,20 @@ func TestOptionalIntRejectsInvalid(t *testing.T) {
 	}
 }
 
+func TestOptionalAreaAcceptsAndConverts(t *testing.T) {
+	validate := optionalArea("area")
+	for _, input := range []string{"", "1200", "100 m2", "50sqm", "2,000 sqft"} {
+		assert.NoErrorf(t, validate(input), "optionalArea(%q)", input)
+	}
+}
+
+func TestOptionalAreaRejectsInvalid(t *testing.T) {
+	validate := optionalArea("area")
+	for _, input := range []string{"abc", "-1", "5x"} {
+		assert.Errorf(t, validate(input), "optionalArea(%q) expected error", input)
+	}
+}
+
 func TestOptionalIntervalAcceptsValid(t *testing.T) {
 	validate := optionalInterval("interval")
 	for _, input := range []string{"", "0", "12", "6m", "1y", "2y 6m", "1y6m", "  1Y  "} {

@@ -147,6 +147,59 @@ func ParseOptionalInt(input string) (int, error) {
 	return value, nil
 }
 
+// ParseOptionalArea behaves like ParseOptionalInt but also understands
+// square-meter inputs. The returned value is always expressed in square
+// feet. Valid forms include:
+//
+//	"1200"               (square feet)
+//	"1200 ft2"           (explicit feet, suffix is ignored)
+//	"110 m2" / "110m²"  (square meters, converted to feet)
+//	"75 sqm"             (square meters)
+//
+// Fractional values are permitted when using meters; they are rounded to
+// the nearest square foot. Negative numbers or malformed strings yield
+// ErrInvalidInt.
+func ParseOptionalArea(input string) (int, error) {
+	trimmed := strings.TrimSpace(input)
+	if trimmed == "" {
+		return 0, nil
+	}
+	// Try to detect a unit suffix. We treat any input containing an 'm'
+	// (case-insensitive) as meters, otherwise as plain feet. This keeps the
+	// legacy behaviour of ParseOptionalInt for ordinary numbers.
+	mNeedsConversion := false
+	lower := strings.ToLower(trimmed)
+	if strings.Contains(lower, "m2") || strings.Contains(lower, "m²") || strings.Contains(lower, "sqm") || strings.Contains(lower, "square meter") {
+		mNeedsConversion = true
+	}
+
+	// Strip non-numeric characters (letters, spaces) so strconv can parse it.
+	// We allow one decimal point when converting meters. Also remove commas,
+	// which users often include in large numbers.
+	stripped := strings.TrimSpace(trimmed)
+	// remove unit words at end
+	stripped = regexp.MustCompile(`(?i)\s*(ft2|sqft|square\s*feet|m2|m²|sqm|square\s*meters?)\s*$`).ReplaceAllString(stripped, "")
+	stripped = strings.ReplaceAll(stripped, ",", "")
+
+	if mNeedsConversion {
+		// parse as float meters, convert to sqft
+		value, err := strconv.ParseFloat(stripped, 64)
+		if err != nil || value < 0 {
+			return 0, ErrInvalidInt
+		}
+		// 1 m² = 10.7639 ft²
+		sqft := int(math.Round(value * 10.7639))
+		return sqft, nil
+	}
+
+	// otherwise fall back to integer feet
+	value, err := strconv.Atoi(stripped)
+	if err != nil || value < 0 {
+		return 0, ErrInvalidInt
+	}
+	return value, nil
+}
+
 func ParseRequiredInt(input string) (int, error) {
 	value, err := ParseOptionalInt(input)
 	if err != nil || strings.TrimSpace(input) == "" {

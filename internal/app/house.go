@@ -42,7 +42,7 @@ func (m *Model) houseCollapsed() string {
 		styledPart(val, m.house.Nickname),
 		styledPart(hint, formatCityState(m.house)),
 		styledPart(hint, bedBathLabel(m.house)),
-		styledPart(hint, sqftLabel(m.house.SquareFeet)),
+		styledPart(hint, areaLabel(m.house.SquareFeet)),
 		styledPart(hint, formatInt(m.house.YearBuilt)),
 	)
 	return joinInline(title, badge) + "  " + stats
@@ -63,7 +63,7 @@ func (m *Model) houseExpanded() string {
 
 	structNums := joinStyledParts(sep,
 		styledPart(val, formatInt(m.house.YearBuilt)),
-		styledPart(val, sqftLabel(m.house.SquareFeet)),
+		styledPart(val, areaLabel(m.house.SquareFeet)),
 		styledPart(val, lotLabel(m.house.LotSquareFeet)),
 		styledPart(val, bedBathLabel(m.house)),
 	)
@@ -200,18 +200,25 @@ func bedBathLabel(profile data.HouseProfile) string {
 	return strings.Join(parts, " / ")
 }
 
-func sqftLabel(sqft int) string {
+// areaLabel returns a human-readable representation of a footprint given in
+// square feet. In addition to the imperial unit it also includes a metric
+// conversion so users who prefer square meters can see the value without
+// mental arithmetic. The metric number is rounded to the nearest whole
+// square meter.
+func areaLabel(sqft int) string {
 	if sqft == 0 {
 		return ""
 	}
-	return fmt.Sprintf("%s ft\u00B2", humanize.Comma(int64(sqft)))
+	m2 := int(math.Round(float64(sqft) * 0.09290304))
+	return fmt.Sprintf("%s ft\u00B2 (%s m\u00B2)", humanize.Comma(int64(sqft)), humanize.Comma(int64(m2)))
 }
 
 func lotLabel(sqft int) string {
 	if sqft == 0 {
 		return ""
 	}
-	return fmt.Sprintf("%s ft\u00B2 lot", humanize.Comma(int64(sqft)))
+	m2 := int(math.Round(float64(sqft) * 0.09290304))
+	return fmt.Sprintf("%s ft\u00B2 (%s m\u00B2) lot", humanize.Comma(int64(sqft)), humanize.Comma(int64(m2)))
 }
 
 func formatInt(value int) string {
